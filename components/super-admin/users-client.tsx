@@ -13,6 +13,8 @@ import {
   PrecisionInput,
   StatusBadge,
 } from "@/components/ui/custom-fields";
+import { PaginationBar, usePaginatedList } from "@/components/ui/pagination-bar";
+import { TableRowsSkeleton } from "@/components/ui/skeletons";
 import { useTenantsStore } from "@/lib/tenants-data";
 
 interface PlatformUserRow {
@@ -125,6 +127,17 @@ export function SuperUsersClient({ locale }: { locale: Locale }) {
     }
     return true;
   });
+
+  const {
+    page,
+    pageSize,
+    totalItems,
+    totalPages,
+    pageItems,
+    isLoading,
+    setPage,
+    setPageSize,
+  } = usePaginatedList(filtered, 5);
 
   const handleAddUser = (e: React.FormEvent) => {
     e.preventDefault();
@@ -264,6 +277,9 @@ export function SuperUsersClient({ locale }: { locale: Locale }) {
 
       {/* Users Table */}
       <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+        {isLoading ? (
+          <TableRowsSkeleton rows={pageSize} cols={5} />
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-start text-xs">
             <thead className="border-b border-slate-100 bg-slate-50/90 text-slate-500">
@@ -276,7 +292,7 @@ export function SuperUsersClient({ locale }: { locale: Locale }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filtered.map((u) => (
+              {pageItems.map((u) => (
                 <tr key={u.id} className="hover:bg-emerald-50/30">
                   <td className="px-5 py-4 font-mono font-bold text-emerald-700">{u.id}</td>
                   <td className="px-5 py-4">
@@ -318,6 +334,16 @@ export function SuperUsersClient({ locale }: { locale: Locale }) {
             </tbody>
           </table>
         </div>
+        )}
+        <PaginationBar
+          locale={locale}
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       {/* Add User Modal */}

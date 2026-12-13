@@ -11,6 +11,8 @@ import {
   PrecisionInput,
   StatusBadge,
 } from "@/components/ui/custom-fields";
+import { PaginationBar, usePaginatedList } from "@/components/ui/pagination-bar";
+import { TableRowsSkeleton } from "@/components/ui/skeletons";
 import { type TenantRecord, useTenantsStore } from "@/lib/tenants-data";
 
 export function TenantsClient({ locale, dict }: { locale: Locale; dict: Dictionary }) {
@@ -63,6 +65,17 @@ export function TenantsClient({ locale, dict }: { locale: Locale; dict: Dictiona
     if (statusFilter !== "all" && r.status !== statusFilter) return false;
     return true;
   });
+
+  const {
+    page,
+    pageSize,
+    totalItems,
+    totalPages,
+    pageItems,
+    isLoading,
+    setPage,
+    setPageSize,
+  } = usePaginatedList(filtered, 5);
 
   const toggleStatus = (id: string) => {
     setRows((prev) =>
@@ -190,6 +203,9 @@ export function TenantsClient({ locale, dict }: { locale: Locale; dict: Dictiona
 
       {/* Directory Table */}
       <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+        {isLoading ? (
+          <TableRowsSkeleton rows={pageSize} cols={7} />
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-start text-xs">
             <thead className="border-b border-slate-100 bg-slate-50/80 text-slate-500">
@@ -204,7 +220,7 @@ export function TenantsClient({ locale, dict }: { locale: Locale; dict: Dictiona
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filtered.map((row) => {
+              {pageItems.map((row) => {
                 const pct = Math.min(100, Math.round((row.used / row.quota) * 100));
                 return (
                   <tr key={row.id} className="hover:bg-emerald-50/35">
@@ -293,6 +309,16 @@ export function TenantsClient({ locale, dict }: { locale: Locale; dict: Dictiona
             </tbody>
           </table>
         </div>
+        )}
+        <PaginationBar
+          locale={locale}
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       {/* Provision Tenant Modal */}

@@ -6,6 +6,8 @@ import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { StatusBadge } from "@/components/ui/custom-fields";
+import { PaginationBar, usePaginatedList } from "@/components/ui/pagination-bar";
+import { TableRowsSkeleton } from "@/components/ui/skeletons";
 
 export function AuditClient({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const isAr = locale === "ar";
@@ -52,6 +54,17 @@ export function AuditClient({ locale, dict }: { locale: Locale; dict: Dictionary
     return true;
   });
 
+  const {
+    page,
+    pageSize,
+    totalItems,
+    totalPages,
+    pageItems,
+    isLoading,
+    setPage,
+    setPageSize,
+  } = usePaginatedList(filtered, 5);
+
   return (
     <div className="space-y-6">
       <div>
@@ -85,41 +98,56 @@ export function AuditClient({ locale, dict }: { locale: Locale; dict: Dictionary
         </div>
       </div>
 
-      <div className="space-y-3">
-        {filtered.map((item) => (
-          <div
-            key={item.id}
-            className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs sm:flex-row sm:items-center"
-          >
-            <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                <ScrollText className="h-4 w-4" />
-              </div>
-              <div>
-                <div className="text-xs font-bold text-slate-950">{item.action}</div>
-                <div className="mt-1 font-mono text-[11px] text-slate-500">
-                  {item.actor} • IP {item.ip}
+      <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+        {isLoading ? (
+          <TableRowsSkeleton rows={pageSize} cols={4} />
+        ) : (
+        <div className="divide-y divide-slate-100">
+          {pageItems.map((item) => (
+            <div
+              key={item.id}
+              className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center"
+            >
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                  <ScrollText className="h-4 w-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-slate-950">{item.action}</div>
+                  <div className="mt-1 font-mono text-[11px] text-slate-500">
+                    {item.actor} • IP {item.ip}
+                  </div>
                 </div>
               </div>
+              <div className="flex items-center gap-3">
+                <StatusBadge
+                  tone={
+                    item.severity === "critical"
+                      ? "rose"
+                      : item.severity === "warning"
+                        ? "amber"
+                        : "emerald"
+                  }
+                >
+                  {item.severity.toUpperCase()}
+                </StatusBadge>
+                <span dir="ltr" className="font-mono text-[11px] text-slate-500">
+                  {item.time}
+                </span>
+              </div>
             </div>
-            <div className="flex items-center gap-3">
-              <StatusBadge
-                tone={
-                  item.severity === "critical"
-                    ? "rose"
-                    : item.severity === "warning"
-                      ? "amber"
-                      : "emerald"
-                }
-              >
-                {item.severity.toUpperCase()}
-              </StatusBadge>
-              <span dir="ltr" className="font-mono text-[11px] text-slate-500">
-                {item.time}
-              </span>
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
+        )}
+        <PaginationBar
+          locale={locale}
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
     </div>
   );
