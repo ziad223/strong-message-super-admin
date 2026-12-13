@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n/config";
-import { ProfileClient } from "@/components/admin/profile-client";
+import { ProfileClient } from "@/components/super-admin/profile-client";
 
 export default async function SuperAdminProfilePage({
   params,
