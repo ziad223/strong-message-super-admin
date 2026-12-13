@@ -342,12 +342,9 @@ export function TenantProfileClient({
               <Users className="h-4 w-4 text-emerald-600" />
               <span>{isAr ? "مستخدمو الشركة (بدون كلمات مرور)" : "Company Team Members"}</span>
             </h2>
-            <Link
-              href={`/${locale}/users`}
-              className="rounded-xl bg-slate-950 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800"
-            >
-              {isAr ? "+ إضافة مستخدم للشركة" : "+ Add Company User"}
-            </Link>
+            <StatusBadge tone="emerald">
+              {isAr ? "تُدار عبر لوحة التاجر (Admin)" : "Managed in Merchant Admin"}
+            </StatusBadge>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-start text-xs">
