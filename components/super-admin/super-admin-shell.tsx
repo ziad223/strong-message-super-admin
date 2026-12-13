@@ -37,6 +37,14 @@ export function SuperAdminShell({ locale, dict, children }: SuperAdminShellProps
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  const isAuthPage =
+    pathname.endsWith("/login") ||
+    pathname.endsWith("/forgot-password") ||
+    pathname.endsWith("/setup");
+  if (isAuthPage) {
+    return <>{children}</>;
+  }
+
   const navItems = [
     {
       href: `/${locale}`,
