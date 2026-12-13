@@ -225,7 +225,7 @@ export function SuperAdminShell({ locale, dict, children }: SuperAdminShellProps
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl min-w-0 px-3 py-5 sm:p-6 lg:p-8">{children}</main>
+        <main className="w-full max-w-[1680px] min-w-0 px-3 py-5 sm:p-6 lg:px-8">{children}</main>
       </div>
     </div>
   );
