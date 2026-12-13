@@ -184,7 +184,7 @@ export function SuperAdminShell({ locale, dict, children }: SuperAdminShellProps
   );
 
   return (
-    <div className="min-h-screen bg-[#f4f7f5] text-slate-900">
+    <div className="min-h-screen overflow-x-clip bg-[#f4f7f5] text-slate-900">
       <aside className="fixed inset-y-0 start-0 z-30 hidden w-68 border-e border-slate-200/80 bg-white/95 backdrop-blur-xl lg:block">
         {sidebarContent}
       </aside>

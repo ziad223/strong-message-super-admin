@@ -143,7 +143,7 @@ export function ProfileClient({ locale, mode = "super-admin" }: ProfileClientPro
           </h1>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-2xs">
+        <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-2xs sm:flex sm:flex-wrap">
           {[
             { id: "account" as const, label: isAr ? "الحساب والأمان" : "Account" },
             { id: "system" as const, label: isAr ? "حالة النظام (DB / RAM)" : "System Health" },
@@ -182,9 +182,9 @@ export function ProfileClient({ locale, mode = "super-admin" }: ProfileClientPro
             </div>
           )}
 
-          <div className="grid gap-6 lg:grid-cols-12">
-            <div className="space-y-6 lg:col-span-4">
-              <div className="rounded-3xl border border-slate-200/90 bg-white p-6 text-center shadow-xs">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="min-w-0 space-y-6 lg:col-span-4">
+              <div className="rounded-3xl border border-slate-200/90 bg-white p-4 text-center shadow-xs sm:p-6">
                 <div className="mx-auto flex h-20 w-20 items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 to-emerald-800 text-2xl font-extrabold text-amber-300 shadow-lg">
                   {avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -212,7 +212,7 @@ export function ProfileClient({ locale, mode = "super-admin" }: ProfileClientPro
                 </div>
               </div>
 
-              <div className="space-y-3 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs">
+              <div className="space-y-3 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-6">
                 <h3 className="flex items-center gap-2 text-sm font-extrabold text-slate-950">
                   <BellRing className="h-4 w-4 text-emerald-600" />
                   <span>{isAr ? "تفضيلات الجلسة" : "Session Preferences"}</span>
@@ -235,12 +235,12 @@ export function ProfileClient({ locale, mode = "super-admin" }: ProfileClientPro
               </div>
             </div>
 
-            <div className="space-y-6 lg:col-span-8">
+            <div className="min-w-0 space-y-6 lg:col-span-8">
               <form
                 onSubmit={handleSaveProfile}
-                className="space-y-5 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs"
+                className="space-y-5 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-6"
               >
-                <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
                   <h3 className="text-base font-extrabold text-slate-950">
                     {isAr ? "المعلومات الأساسية" : "Basic Information"}
                   </h3>
@@ -302,7 +302,7 @@ export function ProfileClient({ locale, mode = "super-admin" }: ProfileClientPro
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    className="rounded-2xl bg-slate-950 px-6 py-3 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
+                    className="w-full rounded-2xl bg-slate-950 px-6 py-3 text-xs font-bold text-white hover:bg-slate-800 sm:w-auto cursor-pointer"
                   >
                     {isAr ? "حفظ تعديلات الحساب" : "Save Profile"}
                   </button>
@@ -311,9 +311,9 @@ export function ProfileClient({ locale, mode = "super-admin" }: ProfileClientPro
 
               <form
                 onSubmit={handlePasswordChange}
-                className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs"
+                className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-6"
               >
-                <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
                   <h3 className="flex items-center gap-2 text-base font-extrabold text-slate-950">
                     <KeyRound className="h-4 w-4 text-emerald-600" />
                     <span>{isAr ? "تحديث كلمة المرور" : "Change Password"}</span>
@@ -346,8 +346,8 @@ export function ProfileClient({ locale, mode = "super-admin" }: ProfileClientPro
                     leadingIcon={<Lock className="h-4 w-4" />}
                   />
                 </div>
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex-1">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="min-w-0 flex-1">
                     <CopyField
                       label={isAr ? "معرف الجهاز النشط" : "Active Device Fingerprint"}
                       value="Riyadh • macOS Chrome • 185.24.19.8"
@@ -355,14 +355,14 @@ export function ProfileClient({ locale, mode = "super-admin" }: ProfileClientPro
                   </div>
                   <button
                     type="submit"
-                    className="mt-5 shrink-0 rounded-2xl bg-emerald-600 px-5 py-3 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                    className="w-full shrink-0 rounded-2xl bg-emerald-600 px-5 py-3 text-xs font-bold text-white hover:bg-emerald-700 sm:w-auto cursor-pointer"
                   >
                     {isAr ? "تحديث كلمة المرور" : "Update Password"}
                   </button>
                 </div>
               </form>
 
-              <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs">
+              <div className="rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-6">
                 <h3 className="text-sm font-extrabold text-slate-950">
                   {isAr ? "الجلسات النشطة" : "Active Sessions"}
                 </h3>
@@ -460,9 +460,9 @@ export function ProfileClient({ locale, mode = "super-admin" }: ProfileClientPro
             {errorLogs.map((er) => (
               <div
                 key={er.id}
-                className="flex flex-col justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-2xs sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:p-5"
               >
-                <div className="space-y-1.5">
+                <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1 rounded-lg bg-rose-100 px-2.5 py-0.5 font-mono text-xs font-extrabold text-rose-900">
                       <AlertTriangle className="h-3.5 w-3.5" />
@@ -477,7 +477,7 @@ export function ProfileClient({ locale, mode = "super-admin" }: ProfileClientPro
                   <div className="font-mono text-[11px] text-slate-400">{er.time}</div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex flex-wrap shrink-0 items-center gap-2">
                   <button
                     type="button"
                     onClick={() => copyErrorTrace(er)}

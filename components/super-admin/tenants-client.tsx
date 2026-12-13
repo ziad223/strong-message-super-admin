@@ -172,8 +172,8 @@ export function TenantsClient({ locale, dict }: { locale: Locale; dict: Dictiona
       </div>
 
       {/* Filters Toolbar */}
-      <div className="grid gap-3 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:grid-cols-12">
-        <div className="relative sm:col-span-6">
+      <div className="grid grid-cols-1 gap-3 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:grid-cols-12">
+        <div className="relative min-w-0 sm:col-span-6">
           <Search className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
@@ -183,7 +183,7 @@ export function TenantsClient({ locale, dict }: { locale: Locale; dict: Dictiona
             className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 ps-10 pe-4 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
           />
         </div>
-        <div className="sm:col-span-3">
+        <div className="min-w-0 sm:col-span-3">
           <CustomSelect
             value={planFilter}
             onChange={setPlanFilter}
@@ -191,7 +191,7 @@ export function TenantsClient({ locale, dict }: { locale: Locale; dict: Dictiona
             size="sm"
           />
         </div>
-        <div className="sm:col-span-3">
+        <div className="min-w-0 sm:col-span-3">
           <CustomSelect
             value={statusFilter}
             onChange={setStatusFilter}
@@ -202,7 +202,7 @@ export function TenantsClient({ locale, dict }: { locale: Locale; dict: Dictiona
       </div>
 
       {/* Directory Table */}
-      <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+      <div className="min-w-0 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
         {isLoading ? (
           <TableRowsSkeleton rows={pageSize} cols={7} />
         ) : (
@@ -324,7 +324,7 @@ export function TenantsClient({ locale, dict }: { locale: Locale; dict: Dictiona
       {/* Provision Tenant Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-2xl rounded-[28px] border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl sm:p-8">
+          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[28px] border border-slate-200 bg-white p-4 text-slate-900 shadow-2xl sm:p-8">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
@@ -427,7 +427,7 @@ export function TenantsClient({ locale, dict }: { locale: Locale; dict: Dictiona
       {/* Edit Tenant Modal */}
       {editingTenant && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-[28px] border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl">
+          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[28px] border border-slate-200 bg-white p-4 text-slate-900 shadow-2xl sm:p-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <h2 className="text-base font-extrabold text-slate-950">
                 {isAr ? "تعديل باقة وحصة المتجر" : "Manage Tenant Quota & Plan"}

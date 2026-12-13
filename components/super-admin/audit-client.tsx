@@ -72,8 +72,8 @@ export function AuditClient({ locale, dict }: { locale: Locale; dict: Dictionary
         <p className="mt-1 text-sm text-slate-500">{audit.subtitle}</p>
       </div>
 
-      <div className="grid gap-3 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:grid-cols-12">
-        <div className="relative sm:col-span-8">
+      <div className="grid grid-cols-1 gap-3 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:grid-cols-12">
+        <div className="relative min-w-0 sm:col-span-8">
           <Search className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
@@ -83,7 +83,7 @@ export function AuditClient({ locale, dict }: { locale: Locale; dict: Dictionary
             className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 ps-10 pe-4 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
           />
         </div>
-        <div className="sm:col-span-4">
+        <div className="min-w-0 sm:col-span-4">
           <CustomSelect
             size="sm"
             value={severity}
@@ -98,7 +98,7 @@ export function AuditClient({ locale, dict }: { locale: Locale; dict: Dictionary
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+      <div className="min-w-0 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
         {isLoading ? (
           <TableRowsSkeleton rows={pageSize} cols={4} />
         ) : (

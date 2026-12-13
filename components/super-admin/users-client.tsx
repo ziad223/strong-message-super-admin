@@ -249,8 +249,8 @@ export function SuperUsersClient({ locale }: { locale: Locale }) {
       )}
 
       {/* Search & Scope Filter */}
-      <div className="grid gap-3 rounded-3xl border border-slate-200/90 bg-white p-4 sm:grid-cols-12">
-        <div className="relative sm:col-span-7">
+      <div className="grid grid-cols-1 gap-3 rounded-3xl border border-slate-200/90 bg-white p-4 sm:grid-cols-12">
+        <div className="relative min-w-0 sm:col-span-7">
           <Search className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
@@ -262,7 +262,7 @@ export function SuperUsersClient({ locale }: { locale: Locale }) {
             className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 ps-10 pe-4 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
           />
         </div>
-        <div className="sm:col-span-5">
+        <div className="min-w-0 sm:col-span-5">
           <CustomSelect
             value={scopeFilter}
             onChange={(v) => setScopeFilter(v as "all" | "super-admin" | "admin")}
@@ -276,7 +276,7 @@ export function SuperUsersClient({ locale }: { locale: Locale }) {
       </div>
 
       {/* Users Table */}
-      <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+      <div className="min-w-0 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
         {isLoading ? (
           <TableRowsSkeleton rows={pageSize} cols={5} />
         ) : (
@@ -349,7 +349,7 @@ export function SuperUsersClient({ locale }: { locale: Locale }) {
       {/* Add User Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[28px] border border-slate-200 bg-white p-6 shadow-2xl">
+          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[28px] border border-slate-200 bg-white p-4 shadow-2xl sm:p-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <h2 className="text-lg font-extrabold text-slate-950">
                 {isAr ? "إضافة مستخدم (سوبر أو أدمن)" : "Add User (Super or Tenant Admin)"}

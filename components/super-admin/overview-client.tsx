@@ -114,8 +114,8 @@ export function SuperOverviewClient({
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Clusters */}
-        <div className="min-w-0 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6 lg:col-span-7">
-          <div className="flex items-center justify-between">
+        <div className="min-w-0 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-6 lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-950">
               <Globe2 className="h-4 w-4 text-emerald-600" />
               <span>{overview.regionsTitle}</span>
@@ -164,7 +164,7 @@ export function SuperOverviewClient({
         </div>
 
         {/* Alerts */}
-        <div className="min-w-0 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6 lg:col-span-5">
+        <div className="min-w-0 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-6 lg:col-span-5">
           <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-950">
             <AlertTriangle className="h-4 w-4 text-amber-500" />
             <span>{overview.alertsTitle}</span>

@@ -168,13 +168,13 @@ export function TenantProfileClient({
       )}
 
       {/* Company Executive Header */}
-      <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs">
+      <div className="rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-slate-950 text-emerald-400 shadow-md">
-              <Building2 className="h-7 w-7" />
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-950 text-emerald-400 shadow-md sm:h-14 sm:w-14">
+              <Building2 className="h-6 w-6 sm:h-7 sm:w-7" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-extrabold text-slate-950 sm:text-2xl">
                   {isAr ? tenant.name : tenant.nameEn}
@@ -297,19 +297,19 @@ export function TenantProfileClient({
               {isAr ? "البيانات القانونية والتجارية للشركة" : "Legal & Commercial Registration"}
             </h2>
             <div className="divide-y divide-slate-100 text-xs">
-              <div className="flex justify-between py-2.5">
+              <div className="flex flex-wrap justify-between gap-2 py-2.5">
                 <span className="text-slate-500">{isAr ? "السجل التجاري (CR)" : "CR Number"}</span>
                 <span className="font-mono font-bold text-slate-900">{tenant.crNumber}</span>
               </div>
-              <div className="flex justify-between py-2.5">
+              <div className="flex flex-wrap justify-between gap-2 py-2.5">
                 <span className="text-slate-500">{isAr ? "الرقم الضريبي (VAT)" : "VAT Tax ID"}</span>
                 <span className="font-mono font-bold text-slate-900">{tenant.taxNumber}</span>
               </div>
-              <div className="flex justify-between py-2.5">
+              <div className="flex flex-wrap justify-between gap-2 py-2.5">
                 <span className="text-slate-500">{isAr ? "منصة المتجر المرتبطة" : "Storefront Stack"}</span>
                 <span className="font-bold text-emerald-700">{tenant.storePlatform}</span>
               </div>
-              <div className="flex justify-between py-2.5">
+              <div className="flex flex-wrap justify-between gap-2 py-2.5">
                 <span className="text-slate-500">{isAr ? "تاريخ الانضمام" : "Joined Date"}</span>
                 <span className="font-mono text-slate-900">{tenant.joinedAt}</span>
               </div>
@@ -336,8 +336,8 @@ export function TenantProfileClient({
       )}
 
       {tab === "users" && (
-        <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
-          <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+        <div className="min-w-0 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-6">
             <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-950">
               <Users className="h-4 w-4 text-emerald-600" />
               <span>{isAr ? "مستخدمو الشركة (بدون كلمات مرور)" : "Company Team Members"}</span>
@@ -396,8 +396,8 @@ export function TenantProfileClient({
       )}
 
       {tab === "wallet" && (
-        <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
-          <div className="border-b border-slate-100 px-6 py-4">
+        <div className="min-w-0 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+          <div className="border-b border-slate-100 px-4 py-4 sm:px-6">
             <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-950">
               <Wallet className="h-4 w-4 text-emerald-600" />
               <span>{isAr ? "سجل عمليات شحن المحفظة وتدقيق الأمان" : "Wallet Recharge & Security Audit Log"}</span>
@@ -556,7 +556,7 @@ export function TenantProfileClient({
       {/* Edit Quota Modal */}
       {editOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-[28px] border border-slate-200 bg-white p-6 shadow-2xl">
+          <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-[28px] border border-slate-200 bg-white p-4 shadow-2xl sm:p-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <h2 className="text-base font-extrabold text-slate-950">
                 {isAr ? "تعديل باقة وحصة الشركة" : "Edit Company Plan & Quota"}

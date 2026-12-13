@@ -49,7 +49,7 @@ export function SuperLoginClient({ locale }: { locale: Locale }) {
 
   return (
     <div className="min-h-screen bg-[#f4f7f5] bg-grid-emerald flex flex-col justify-between p-4 sm:p-6">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between py-2">
+      <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 py-2">
         <BrandLogo
           locale={locale}
           subtitle={isAr ? "بوابة الإدارة العليا المخفية" : "Hidden Root Control"}
@@ -58,8 +58,8 @@ export function SuperLoginClient({ locale }: { locale: Locale }) {
         <LanguageSwitcher locale={locale} label={isAr ? "English" : "العربية"} />
       </header>
 
-      <main className="mx-auto my-8 w-full max-w-md rounded-[32px] border border-amber-200/80 bg-white/95 p-6 shadow-2xl shadow-emerald-950/10 backdrop-blur-xl sm:p-8">
-        <div className="flex items-center justify-between gap-2">
+      <main className="mx-auto my-4 w-full max-w-md rounded-[28px] border border-amber-200/80 bg-white/95 p-4 shadow-2xl shadow-emerald-950/10 backdrop-blur-xl sm:my-8 sm:rounded-[32px] sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-extrabold text-amber-900">
             <ShieldCheck className="h-3.5 w-3.5" />
             {isAr ? "دخول السوبر أدمن فقط • معزول" : "Root Operator Only • Hidden"}
@@ -171,7 +171,7 @@ export function SuperSetupClient({ locale }: { locale: Locale }) {
 
   return (
     <div className="min-h-screen bg-[#f4f7f5] bg-grid-emerald flex flex-col justify-between p-4 sm:p-6">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between py-2">
+      <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 py-2">
         <BrandLogo
           locale={locale}
           subtitle={isAr ? "التهيئة الأولية للسوبر أدمن" : "First Root Provisioning"}
@@ -180,7 +180,7 @@ export function SuperSetupClient({ locale }: { locale: Locale }) {
         <LanguageSwitcher locale={locale} label={isAr ? "English" : "العربية"} />
       </header>
 
-      <main className="mx-auto my-8 w-full max-w-lg rounded-[32px] border border-slate-200 bg-white/95 p-6 shadow-2xl sm:p-8">
+      <main className="mx-auto my-4 w-full max-w-lg rounded-[28px] border border-slate-200 bg-white/95 p-4 shadow-2xl sm:my-8 sm:rounded-[32px] sm:p-8">
         {justCreated ? (
           <div className="space-y-4 text-center">
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
@@ -314,7 +314,7 @@ export function SuperForgotPasswordClient({ locale }: { locale: Locale }) {
 
   return (
     <div className="min-h-screen bg-[#f4f7f5] bg-grid-emerald flex flex-col justify-between p-4 sm:p-6">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between py-2">
+      <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 py-2">
         <BrandLogo
           locale={locale}
           subtitle={isAr ? "استعادة السوبر أدمن" : "Root Recovery"}
@@ -323,7 +323,7 @@ export function SuperForgotPasswordClient({ locale }: { locale: Locale }) {
         <LanguageSwitcher locale={locale} label={isAr ? "English" : "العربية"} />
       </header>
 
-      <main className="mx-auto my-8 w-full max-w-md rounded-[32px] border border-amber-200/80 bg-white/95 p-6 shadow-2xl sm:p-8">
+      <main className="mx-auto my-4 w-full max-w-md rounded-[28px] border border-amber-200/80 bg-white/95 p-4 shadow-2xl sm:my-8 sm:rounded-[32px] sm:p-8">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-extrabold text-amber-900">
           <ShieldCheck className="h-3.5 w-3.5" />
           {isAr ? "استعادة حساب السوبر أدمن" : "Root Account Recovery"}

@@ -50,7 +50,7 @@ export function GatewaysClient({ locale, dict }: { locale: Locale; dict: Diction
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="w-full max-w-4xl min-w-0 space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-slate-950">{gateways.title}</h1>
         <p className="mt-1 text-sm text-slate-500">{gateways.subtitle}</p>
@@ -58,7 +58,7 @@ export function GatewaysClient({ locale, dict }: { locale: Locale; dict: Diction
 
       <form
         onSubmit={handleSave}
-        className="space-y-5 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs"
+        className="space-y-5 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-6"
       >
         <h2 className="flex items-center gap-2 border-b border-slate-100 pb-3 text-base font-extrabold text-slate-950">
           <Server className="h-4 w-4 text-emerald-600" />
@@ -152,7 +152,7 @@ export function GatewaysClient({ locale, dict }: { locale: Locale; dict: Diction
           />
         </div>
 
-        <div className="flex items-center justify-between pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           {saved ? (
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
               <CheckCircle2 className="h-4 w-4" />

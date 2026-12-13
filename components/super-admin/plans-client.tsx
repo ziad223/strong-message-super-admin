@@ -216,7 +216,7 @@ export function PlansClient({ locale, dict }: { locale: Locale; dict: Dictionary
       )}
 
       {/* Live Website Plans Grid */}
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {config.plans.map((plan) => {
           const linkedCoupon = config.coupons.find(
             (c) => c.id === linkedCouponByPlan[plan.id]
@@ -226,7 +226,7 @@ export function PlansClient({ locale, dict }: { locale: Locale; dict: Dictionary
           return (
             <div
               key={plan.id}
-              className={`flex flex-col justify-between rounded-3xl border bg-white p-6 shadow-xs transition ${
+              className={`flex min-w-0 flex-col justify-between rounded-3xl border bg-white p-4 shadow-xs transition sm:p-6 ${
                 plan.featured
                   ? "border-emerald-500 ring-2 ring-emerald-500/15"
                   : "border-slate-200/90"
@@ -242,7 +242,7 @@ export function PlansClient({ locale, dict }: { locale: Locale; dict: Dictionary
                   </StatusBadge>
                 </div>
 
-                <div className="mt-4 flex items-baseline gap-2">
+                <div className="mt-4 flex flex-wrap items-baseline gap-2">
                   <span className="font-mono text-3xl font-extrabold text-emerald-700">
                     {plan.monthlySar.toLocaleString("en-US")} {unit}
                   </span>
@@ -298,8 +298,8 @@ export function PlansClient({ locale, dict }: { locale: Locale; dict: Dictionary
       </div>
 
       {/* Markup, VAT & Coupons */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-5 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs lg:col-span-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="min-w-0 space-y-5 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-6 lg:col-span-6">
           <h2 className="text-base font-extrabold text-slate-950">
             {isAr ? "سياسات الفوترة والضريبة (SAR)" : "Billing, Markup & VAT Rules (SAR)"}
           </h2>
@@ -344,14 +344,14 @@ export function PlansClient({ locale, dict }: { locale: Locale; dict: Dictionary
         </div>
 
         {/* Promo Coupons */}
-        <div className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs lg:col-span-6">
+        <div className="min-w-0 space-y-4 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-6 lg:col-span-6">
           <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-950">
             <Tag className="h-4 w-4 text-emerald-600" />
             <span>{isAr ? "أكواد الخصم والعروض" : "Promo Coupons Manager"}</span>
           </h2>
 
-          <form onSubmit={handleAddCoupon} className="grid gap-3 sm:grid-cols-12">
-            <div className="sm:col-span-6">
+          <form onSubmit={handleAddCoupon} className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+            <div className="min-w-0 sm:col-span-6">
               <PrecisionInput
                 mono
                 placeholder="RAMADAN25"
@@ -359,7 +359,7 @@ export function PlansClient({ locale, dict }: { locale: Locale; dict: Dictionary
                 onChange={(e) => setCouponCode(e.target.value)}
               />
             </div>
-            <div className="sm:col-span-3">
+            <div className="min-w-0 sm:col-span-3">
               <PrecisionInput
                 type="number"
                 mono
@@ -382,7 +382,7 @@ export function PlansClient({ locale, dict }: { locale: Locale; dict: Dictionary
             {config.coupons.map((cp) => (
               <div
                 key={cp.id}
-                className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-slate-50/60 px-4 py-3 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-slate-50/60 px-4 py-3 text-xs"
               >
                 <div className="flex items-center gap-3">
                   <code className="rounded-lg bg-slate-950 px-2.5 py-1 font-mono font-bold text-emerald-400">
@@ -413,7 +413,7 @@ export function PlansClient({ locale, dict }: { locale: Locale; dict: Dictionary
       {/* Edit Plan Modal with Smart Searchable Relational Fields & Quick-Add */}
       {editingPlan && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[28px] border border-slate-200 bg-white p-6 shadow-2xl">
+          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[28px] border border-slate-200 bg-white p-4 shadow-2xl sm:p-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
                 <h2 className="text-lg font-extrabold text-slate-950">
