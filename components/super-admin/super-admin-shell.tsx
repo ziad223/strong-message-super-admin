@@ -10,12 +10,13 @@ import {
   CreditCard,
   ExternalLink,
   Globe,
-  LayoutDashboard,
+  LifeBuoy,
   Menu,
   ScrollText,
   Server,
   ShieldCheck,
   UserCircle,
+  Users,
   X,
 } from "lucide-react";
 import type { Locale } from "@/lib/i18n/config";
@@ -24,7 +25,7 @@ import { BrandLogo } from "@/components/ui/brand-logo";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { NotificationsMenu, ProfileMenu } from "@/components/ui/profile-menu";
 import { StatusBadge } from "@/components/ui/custom-fields";
-import { getAdminUrl, getWebsiteUrl } from "@/lib/app-urls";
+import { getWebsiteUrl } from "@/lib/app-urls";
 
 interface SuperAdminShellProps {
   locale: Locale;
@@ -50,6 +51,11 @@ export function SuperAdminShell({ locale, dict, children }: SuperAdminShellProps
       badge: "1,284",
     },
     {
+      href: `/${locale}/users`,
+      label: locale === "ar" ? "المستخدمون والصلاحيات" : "Users & Roles",
+      icon: Users,
+    },
+    {
       href: `/${locale}/gateways`,
       label: dict.superAdmin.nav.gateways,
       icon: Server,
@@ -65,6 +71,12 @@ export function SuperAdminShell({ locale, dict, children }: SuperAdminShellProps
       icon: Globe,
     },
     {
+      href: `/${locale}/support`,
+      label: locale === "ar" ? "تذاكر الدعم الفني" : "Support Desk",
+      icon: LifeBuoy,
+      badge: "2",
+    },
+    {
       href: `/${locale}/audit`,
       label: dict.superAdmin.nav.audit,
       icon: ScrollText,
@@ -77,7 +89,7 @@ export function SuperAdminShell({ locale, dict, children }: SuperAdminShellProps
     },
     {
       href: `/${locale}/profile`,
-      label: locale === "ar" ? "الملف الشخصي" : "Profile",
+      label: locale === "ar" ? "الملف الشخصي والنظام" : "Profile & Health",
       icon: UserCircle,
     },
   ];
@@ -86,7 +98,7 @@ export function SuperAdminShell({ locale, dict, children }: SuperAdminShellProps
     exact ? pathname === href : pathname.startsWith(href);
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between p-4">
+    <div className="flex h-full flex-col justify-between overflow-y-auto p-4">
       <div>
         <div className="px-2 pb-5">
           <BrandLogo
@@ -150,21 +162,11 @@ export function SuperAdminShell({ locale, dict, children }: SuperAdminShellProps
         </nav>
       </div>
 
+      {/* Zero /admin portal entry here for strict tenant isolation */}
       <div className="space-y-2 border-t border-slate-200/80 pt-4">
         <a
-          href={getAdminUrl(locale)}
-          className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-bold text-emerald-900 transition hover:bg-emerald-100"
-        >
-          <span className="flex items-center gap-2">
-            <LayoutDashboard className="h-4 w-4 text-emerald-600" />
-            <span>{dict.common.portals.admin}</span>
-          </span>
-          <ExternalLink className="h-3.5 w-3.5 text-emerald-600" />
-        </a>
-
-        <a
           href={getWebsiteUrl(locale)}
-          className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+          className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-900"
         >
           <span>{dict.common.portals.website}</span>
           <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
@@ -174,18 +176,18 @@ export function SuperAdminShell({ locale, dict, children }: SuperAdminShellProps
   );
 
   return (
-    <div className="min-h-screen bg-[#f4f7f6] text-slate-900 bg-grid-emerald">
-      <aside className="fixed inset-y-0 start-0 z-30 hidden w-68 border-e border-slate-200/85 bg-white/95 backdrop-blur-xl lg:block">
+    <div className="min-h-screen bg-[#f4f7f5] text-slate-900">
+      <aside className="fixed inset-y-0 start-0 z-30 hidden w-68 border-e border-slate-200/80 bg-white/95 backdrop-blur-xl lg:block">
         {sidebarContent}
       </aside>
 
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs"
             onClick={() => setSidebarOpen(false)}
           />
-          <aside className="relative z-10 w-72 border-e border-slate-200 bg-white shadow-2xl">
+          <aside className="relative z-10 w-72 bg-white shadow-2xl">
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
@@ -205,15 +207,14 @@ export function SuperAdminShell({ locale, dict, children }: SuperAdminShellProps
               type="button"
               onClick={() => setSidebarOpen(true)}
               className="rounded-xl border border-slate-200 bg-white p-2 text-slate-700 lg:hidden"
-              aria-label="Open menu"
+              aria-label="Open navigation"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="hidden items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-1.5 font-mono text-[11px] font-semibold text-slate-700 sm:flex">
+
+            <div className="hidden items-center gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-1.5 text-xs font-bold text-amber-800 sm:flex">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <span>META-GRAPH-PROXY: OK</span>
-              <span className="text-slate-300">|</span>
-              <span className="text-emerald-700">RPS: 14,820/s</span>
+              <span>{dict.superAdmin.clearanceBadge}</span>
             </div>
           </div>
 

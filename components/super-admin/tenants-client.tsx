@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { getAdminUrl } from "@/lib/app-urls";
-import { Building2, Download, Edit3, ExternalLink, Plus, Search, X } from "lucide-react";
+import Link from "next/link";
+import { Building2, Download, Edit3, Plus, Search, UserCheck, X } from "lucide-react";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
 import { CustomSelect } from "@/components/ui/custom-select";
@@ -11,19 +11,7 @@ import {
   PrecisionInput,
   StatusBadge,
 } from "@/components/ui/custom-fields";
-
-interface TenantRow {
-  id: string;
-  name: string;
-  email: string;
-  wabaId: string;
-  phone: string;
-  plan: "starter" | "growth" | "enterprise";
-  used: number;
-  quota: number;
-  quality: "GREEN" | "YELLOW";
-  status: "active" | "suspended";
-}
+import { type TenantRecord, useTenantsStore } from "@/lib/tenants-data";
 
 export function TenantsClient({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const isAr = locale === "ar";
@@ -33,7 +21,7 @@ export function TenantsClient({ locale, dict }: { locale: Locale; dict: Dictiona
   const [planFilter, setPlanFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingTenant, setEditingTenant] = useState<TenantRow | null>(null);
+  const [editingTenant, setEditingTenant] = useState<TenantRecord | null>(null);
 
   const [newName, setNewName] = useState("");
   const [newEmail, setNewEmail] = useState("");
@@ -43,56 +31,7 @@ export function TenantsClient({ locale, dict }: { locale: Locale; dict: Dictiona
   const [newRegion, setNewRegion] = useState("me-central");
   const [newLimit, setNewLimit] = useState(35000);
 
-  const [rows, setRows] = useState<TenantRow[]>([
-    {
-      id: "t-101",
-      name: isAr ? "متجر نخبة العود" : "Nukhba Oud Store",
-      email: "ops@nukhba.sa",
-      wabaId: "WABA-492019",
-      phone: "+966 55 842 9010",
-      plan: "growth",
-      used: 28400,
-      quota: 35000,
-      quality: "GREEN",
-      status: "active",
-    },
-    {
-      id: "t-102",
-      name: isAr ? "مجموعة أطياف للأزياء" : "Atyaf Fashion Group",
-      email: "tech@atyaf.ae",
-      wabaId: "WABA-881204",
-      phone: "+971 50 912 4400",
-      plan: "enterprise",
-      used: 142000,
-      quota: 250000,
-      quality: "GREEN",
-      status: "active",
-    },
-    {
-      id: "t-103",
-      name: isAr ? "مجمع رعاية الطبي" : "Riaya Medical Center",
-      email: "it@riaya.med.sa",
-      wabaId: "WABA-330912",
-      phone: "+966 50 119 3022",
-      plan: "growth",
-      used: 19200,
-      quota: 35000,
-      quality: "YELLOW",
-      status: "active",
-    },
-    {
-      id: "t-104",
-      name: isAr ? "متجر وميض للالكترونيات" : "Wameed Electronics",
-      email: "admin@wameed.eg",
-      wabaId: "WABA-109482",
-      phone: "+20 10 2231 8900",
-      plan: "starter",
-      used: 4950,
-      quota: 5000,
-      quality: "GREEN",
-      status: "suspended",
-    },
-  ]);
+  const [rows, setRows] = useTenantsStore();
 
   const planFilterOptions = [
     { value: "all", label: isAr ? "جميع الباقات" : "All Plans" },
@@ -137,9 +76,10 @@ export function TenantsClient({ locale, dict }: { locale: Locale; dict: Dictiona
 
   const handleProvision = (e: React.FormEvent) => {
     e.preventDefault();
-    const created: TenantRow = {
+    const created: TenantRecord = {
       id: `t-${Date.now()}`,
       name: newName || (isAr ? "متجر جديد" : "New Store Tenant"),
+      nameEn: newName || "New Store Tenant",
       email: newEmail || "owner@store.sa",
       wabaId: `WABA-${Math.floor(100000 + Math.random() * 899999)}`,
       phone: `${countryCode} ${newPhone || "55 001 2290"}`,
@@ -148,6 +88,23 @@ export function TenantsClient({ locale, dict }: { locale: Locale; dict: Dictiona
       quota: newLimit,
       quality: "GREEN",
       status: "active",
+      ownerName: newName || (isAr ? "مدير المتجر" : "Store Owner"),
+      ownerUserId: `USR-ADM-${Math.floor(500 + Math.random() * 499)}`,
+      crNumber: "1010998811",
+      taxNumber: "310998877600003",
+      storePlatform: "Salla",
+      city: isAr ? "الرياض • السعودية" : "Riyadh • KSA",
+      walletSar: 0,
+      seatsUsed: 1,
+      seatsLimit: newPlan === "enterprise" ? 50 : newPlan === "growth" ? 15 : 3,
+      wabaNumbers: 1,
+      wabaLimit: newPlan === "enterprise" ? 10 : newPlan === "growth" ? 2 : 1,
+      joinedAt: "2026-12-13",
+      renewalDate: "2027-01-13",
+      users: [],
+      rechargeLogs: [],
+      planRequests: [],
+      errorLogs: [],
     };
     setRows([created, ...rows]);
     setNewName("");
@@ -252,7 +209,12 @@ export function TenantsClient({ locale, dict }: { locale: Locale; dict: Dictiona
                 return (
                   <tr key={row.id} className="hover:bg-emerald-50/35">
                     <td className="px-5 py-4">
-                      <div className="font-bold text-slate-950">{row.name}</div>
+                      <Link
+                        href={`/${locale}/tenants/${row.id}`}
+                        className="font-bold text-slate-950 hover:text-emerald-700 hover:underline"
+                      >
+                        {row.name}
+                      </Link>
                       <div className="text-[11px] text-slate-500">{row.email}</div>
                     </td>
                     <td className="px-5 py-4">
@@ -316,13 +278,13 @@ export function TenantsClient({ locale, dict }: { locale: Locale; dict: Dictiona
                           <Edit3 className="h-3 w-3 text-emerald-600" />
                           <span>{isAr ? "تعديل" : "Edit"}</span>
                         </button>
-                        <a
-                          href={getAdminUrl(locale)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-800 hover:bg-emerald-100"
+                        <Link
+                          href={`/${locale}/tenants/${row.id}`}
+                          className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-900 hover:bg-emerald-100 whitespace-nowrap"
                         >
-                          <span>/admin</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
+                          <UserCheck className="h-3 w-3" />
+                          <span>{isAr ? "ملف الشركة" : "Profile"}</span>
+                        </Link>
                       </div>
                     </td>
                   </tr>

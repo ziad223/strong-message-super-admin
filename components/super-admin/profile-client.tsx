@@ -1,12 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
+  Activity,
+  AlertTriangle,
   BellRing,
+  Check,
   CheckCircle2,
+  Copy,
+  Cpu,
+  Database,
   Globe,
+  HardDrive,
   KeyRound,
   Laptop,
+  LifeBuoy,
   Lock,
   ShieldCheck,
   Smartphone,
@@ -30,395 +39,470 @@ interface ProfileClientProps {
   mode?: "admin" | "super-admin";
 }
 
-export function ProfileClient({ locale, mode = "admin" }: ProfileClientProps) {
+export function ProfileClient({ locale, mode = "super-admin" }: ProfileClientProps) {
   const isAr = locale === "ar";
   const isSuper = mode === "super-admin";
   const [config, updateConfig] = usePlatformConfig();
   const avatarUrl = isSuper ? config.superAdminAvatar : config.adminAvatar;
 
+  const [activeTab, setActiveTab] = useState<"account" | "system" | "errors">("account");
+
   const [fullName, setFullName] = useState(
-    isSuper
-      ? isAr
-        ? "طارق المنصور"
-        : "Tariq Al-Mansoor"
-      : isAr
-        ? "سارة المنصور"
-        : "Sarah Al-Mansoor"
+    isAr ? "طارق المنصور" : "Tariq Al-Mansoor"
   );
   const [jobTitle, setJobTitle] = useState(
-    isSuper
-      ? isAr
-        ? "مدير المنصة الأعلى (Root)"
-        : "Chief Platform Operator"
-      : isAr
-        ? "مديرة متجر نخبة العود"
-        : "Workspace Owner • Nukhba Oud"
+    isAr ? "مدير المنصة الأعلى (Root)" : "Chief Platform Operator"
   );
-  const [email, setEmail] = useState(
-    isSuper ? "root@storemessage.net" : "sarah@nukhba.sa"
-  );
+  const [email, setEmail] = useState("root@storemessage.net");
   const [countryCode, setCountryCode] = useState("+966");
   const [phone, setPhone] = useState("55 842 9010");
   const [timezone, setTimezone] = useState("Asia/Riyadh");
   const [languagePref, setLanguagePref] = useState<string>(locale);
   const [signature, setSignature] = useState(
     isAr
-      ? "مع تحيات فريق خدمة العملاء — متجر نخبة العود عبر Store Message"
-      : "Best regards, Customer Care Team — Powered by Store Message"
+      ? "مع تحيات فريق تشغيل منصة Store Message"
+      : "Best regards, Store Message Operations"
   );
 
-  // Security & Password
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [twoFactor, setTwoFactor] = useState(true);
+  const [confirmPassword, setConfirmPassword] = useState("");
 
-  // Notification Preferences
-  const [notifyInbox, setNotifyInbox] = useState(true);
-  const [notifyCampaigns, setNotifyCampaigns] = useState(true);
-  const [notifyWebhooks, setNotifyWebhooks] = useState(true);
-  const [notifyDigest, setNotifyDigest] = useState(false);
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(true);
+  const [loginAlerts, setLoginAlerts] = useState(true);
+  const [soundNotifications, setSoundNotifications] = useState(true);
+  const [savedBanner, setSavedBanner] = useState(false);
+  const [passwordBanner, setPasswordBanner] = useState(false);
+  const [copiedErrorId, setCopiedErrorId] = useState<string | null>(null);
 
-  const [sessions, setSessions] = useState([
+  const errorLogs = [
     {
-      id: "s1",
-      device: "MacBook Pro 16 • Chrome 131",
-      location: isAr ? "الرياض، السعودية • الجلسة الحالية" : "Riyadh, SA • Current Session",
-      ip: "185.24.19.8",
-      current: true,
+      id: "ERR-01",
+      code: "ERR-WH-502",
+      module: "Webhook Engine",
+      tenant: "متجر نخبة العود (t-101)",
+      message: "Upstream callback timeout (>2000ms) from store webhook endpoint",
+      severity: "critical" as const,
+      time: "2026-12-13 14:12",
     },
     {
-      id: "s2",
-      device: "iPhone 16 Pro • Safari Mobile",
-      location: isAr ? "جدة، السعودية • نشط منذ ساعتين" : "Jeddah, SA • Active 2h ago",
-      ip: "185.24.19.44",
-      current: false,
+      id: "ERR-02",
+      code: "ERR-META-131047",
+      module: "Meta Cloud API",
+      tenant: "مجمع رعاية الطبي (t-103)",
+      message: "24-hour customer service window expired; template message required",
+      severity: "warning" as const,
+      time: "2026-12-13 12:40",
     },
-  ]);
-
-  const [savedToast, setSavedToast] = useState(false);
-
-  const timezoneOptions = [
-    { value: "Asia/Riyadh", label: "Asia/Riyadh (GMT+3)", badge: "KSA" },
-    { value: "Asia/Dubai", label: "Asia/Dubai (GMT+4)", badge: "UAE" },
-    { value: "Africa/Cairo", label: "Africa/Cairo (GMT+2)", badge: "EG" },
-    { value: "Europe/London", label: "Europe/London (GMT+0)", badge: "UK" },
+    {
+      id: "ERR-03",
+      code: "ERR-DB-POOL",
+      module: "PostgreSQL Pool",
+      tenant: "Cluster ME-CENTRAL-01",
+      message: "Temporary read-replica connection spike resolved via auto-pooler",
+      severity: "warning" as const,
+      time: "2026-12-12 22:18",
+    },
   ];
 
-  const langOptions = [
-    { value: "ar", label: "العربية (RTL)", badge: "AR" },
-    { value: "en", label: "English (LTR)", badge: "EN" },
-  ];
-
-  const handleSave = (e: React.FormEvent) => {
+  const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    setSavedToast(true);
-    setCurrentPassword("");
-    setNewPassword("");
-    setTimeout(() => setSavedToast(false), 3000);
+    setSavedBanner(true);
+    setTimeout(() => setSavedBanner(false), 3000);
   };
 
-  const revokeSession = (id: string) => {
-    setSessions((prev) => prev.filter((s) => s.id !== id));
+  const handlePasswordChange = (e: React.FormEvent) => {
+    e.preventDefault();
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    setPasswordBanner(true);
+    setTimeout(() => setPasswordBanner(false), 3000);
+  };
+
+  const copyErrorTrace = async (err: (typeof errorLogs)[number]) => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(err, null, 2));
+      setCopiedErrorId(err.id);
+      setTimeout(() => setCopiedErrorId(null), 1800);
+    } catch {
+      // ignore
+    }
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      {/* Top Identity Banner */}
-      <div className="relative overflow-hidden rounded-[28px] border border-slate-200/90 bg-white p-6 shadow-xs sm:p-8">
-        <div className="pointer-events-none absolute -top-16 end-0 h-48 w-64 rounded-full bg-emerald-500/10 blur-3xl" />
+    <div className="space-y-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-bold text-emerald-900">
+            <UserCheck className="h-3.5 w-3.5" />
+            <span>{isAr ? "ملف مدير المنصة والنظام" : "Root Operator & System Profile"}</span>
+          </div>
+          <h1 className="mt-2 text-2xl font-extrabold text-slate-950">
+            {isAr ? "الملف الشخصي، حالة النظام، وسجل الأخطاء" : "Profile, System Health & Error Log"}
+          </h1>
+        </div>
 
-        <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-4">
-            <div
-              className={`relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-3xl text-lg font-extrabold shadow-lg ${
-                isSuper
-                  ? "bg-gradient-to-br from-slate-900 via-emerald-900 to-teal-700 text-amber-300"
-                  : "bg-gradient-to-br from-emerald-500 to-teal-700 text-white"
+        <div className="flex flex-wrap gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-2xs">
+          {[
+            { id: "account" as const, label: isAr ? "الحساب والأمان" : "Account" },
+            { id: "system" as const, label: isAr ? "حالة النظام (DB / RAM)" : "System Health" },
+            { id: "errors" as const, label: isAr ? "سجل الأخطاء" : "Error Log" },
+          ].map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setActiveTab(t.id)}
+              className={`rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+                activeTab === t.id
+                  ? "bg-slate-950 text-white"
+                  : "text-slate-600 hover:bg-slate-100"
               }`}
             >
-              {avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={avatarUrl} alt={fullName} className="h-full w-full object-cover" />
-              ) : isSuper ? (
-                "ROOT"
-              ) : (
-                "SA"
-              )}
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-xl font-extrabold text-slate-950 sm:text-2xl">
-                  {fullName}
-                </h1>
-                <StatusBadge tone="emerald" pulse>
-                  {isSuper
-                    ? isAr
-                      ? "صلاحية عليا • موثق"
-                      : "Root Verified"
-                    : isAr
-                      ? "حساب موثق"
-                      : "Verified Account"}
-                </StatusBadge>
-              </div>
-              <p className="mt-1 text-xs font-semibold text-slate-500">{jobTitle}</p>
-              <div className="mt-1 font-mono text-xs text-emerald-700">{email}</div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs">
-              <div className="text-[10px] font-bold uppercase text-slate-400">
-                {isAr ? "حماية 2FA" : "2FA Status"}
-              </div>
-              <div className="mt-0.5 font-bold text-emerald-700">
-                {twoFactor ? (isAr ? "مفعّلة" : "Enabled") : isAr ? "معطّلة" : "Off"}
-              </div>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs">
-              <div className="text-[10px] font-bold uppercase text-slate-400">
-                {isAr ? "آخر دخول" : "Last Login"}
-              </div>
-              <div className="mt-0.5 font-mono font-bold text-slate-800">
-                185.24.19.8
-              </div>
-            </div>
-          </div>
+              {t.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {savedToast && (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-900 shadow-xs">
-          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-          <span>
-            {isAr
-              ? "تم حفظ بيانات الملف الشخصي وإعدادات الأمان بنجاح"
-              : "Profile details and security preferences saved"}
-          </span>
+      {activeTab === "account" && (
+        <>
+          {(savedBanner || passwordBanner) && (
+            <div className="flex items-center gap-2 rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-900">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <span>
+                {passwordBanner
+                  ? isAr
+                    ? "تم تحديث كلمة المرور وتأمين الجلسات بنجاح"
+                    : "Password updated and active sessions secured"
+                  : isAr
+                    ? "تم حفظ بيانات الملف الشخصي بنجاح"
+                    : "Profile changes saved successfully"}
+              </span>
+            </div>
+          )}
+
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="space-y-6 lg:col-span-4">
+              <div className="rounded-3xl border border-slate-200/90 bg-white p-6 text-center shadow-xs">
+                <div className="mx-auto flex h-20 w-20 items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 to-emerald-800 text-2xl font-extrabold text-amber-300 shadow-lg">
+                  {avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={avatarUrl} alt={fullName} className="h-full w-full object-cover" />
+                  ) : (
+                    "ROOT"
+                  )}
+                </div>
+                <h2 className="mt-4 text-lg font-extrabold text-slate-950">{fullName}</h2>
+                <p className="mt-0.5 text-xs font-medium text-slate-500">{jobTitle}</p>
+                <div className="mt-3 flex justify-center">
+                  <StatusBadge tone="emerald" pulse>
+                    {isAr ? "متصل الآن • ROOT" : "Active • ROOT"}
+                  </StatusBadge>
+                </div>
+
+                <div className="mt-5 text-start">
+                  <ImagePickerCard
+                    label={isAr ? "صورة البروفايل" : "Profile Photo"}
+                    value={avatarUrl}
+                    onChange={(url) =>
+                      updateConfig({ ...config, superAdminAvatar: url })
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-3 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs">
+                <h3 className="flex items-center gap-2 text-sm font-extrabold text-slate-950">
+                  <BellRing className="h-4 w-4 text-emerald-600" />
+                  <span>{isAr ? "تفضيلات الجلسة" : "Session Preferences"}</span>
+                </h3>
+                <ToggleSwitch
+                  checked={loginAlerts}
+                  onChange={setLoginAlerts}
+                  label={isAr ? "تنبيه عند تسجيل الدخول" : "New login security alert"}
+                />
+                <ToggleSwitch
+                  checked={soundNotifications}
+                  onChange={setSoundNotifications}
+                  label={isAr ? "إشعارات التذاكر والأخطاء" : "Support & error alerts"}
+                />
+                <ToggleSwitch
+                  checked={twoFactorEnabled}
+                  onChange={setTwoFactorEnabled}
+                  label={isAr ? "المصادقة الثنائية (2FA)" : "Two-Factor Auth (2FA)"}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-6 lg:col-span-8">
+              <form
+                onSubmit={handleSaveProfile}
+                className="space-y-5 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs"
+              >
+                <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                  <h3 className="text-base font-extrabold text-slate-950">
+                    {isAr ? "المعلومات الأساسية" : "Basic Information"}
+                  </h3>
+                  <span className="font-mono text-xs text-slate-400">ID: USR-SA-001</span>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <PrecisionInput
+                    label={isAr ? "الاسم الكامل" : "Full Name"}
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                  />
+                  <PrecisionInput
+                    label={isAr ? "المسمى الوظيفي" : "Job Title"}
+                    value={jobTitle}
+                    onChange={(e) => setJobTitle(e.target.value)}
+                  />
+                  <PrecisionInput
+                    type="email"
+                    label={isAr ? "البريد الإلكتروني" : "Email"}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                  <PhoneCodeInput
+                    label={isAr ? "رقم الجوال" : "Mobile Phone"}
+                    countryCode={countryCode}
+                    onCountryCodeChange={setCountryCode}
+                    value={phone}
+                    onChange={setPhone}
+                  />
+                  <CustomSelect
+                    label={isAr ? "المنطقة الزمنية" : "Timezone"}
+                    value={timezone}
+                    onChange={setTimezone}
+                    leadingIcon={<Globe className="h-4 w-4" />}
+                    options={[
+                      { value: "Asia/Riyadh", label: "Asia/Riyadh (GMT+3)" },
+                      { value: "Asia/Dubai", label: "Asia/Dubai (GMT+4)" },
+                    ]}
+                  />
+                  <CustomSelect
+                    label={isAr ? "لغة الواجهة" : "Interface Language"}
+                    value={languagePref}
+                    onChange={setLanguagePref}
+                    options={[
+                      { value: "ar", label: "العربية (Arabic)" },
+                      { value: "en", label: "English" },
+                    ]}
+                  />
+                </div>
+
+                <PrecisionTextarea
+                  rows={2}
+                  label={isAr ? "التوقيع الإداري" : "Admin Signature"}
+                  value={signature}
+                  onChange={(e) => setSignature(e.target.value)}
+                />
+
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    className="rounded-2xl bg-slate-950 px-6 py-3 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
+                  >
+                    {isAr ? "حفظ تعديلات الحساب" : "Save Profile"}
+                  </button>
+                </div>
+              </form>
+
+              <form
+                onSubmit={handlePasswordChange}
+                className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs"
+              >
+                <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                  <h3 className="flex items-center gap-2 text-base font-extrabold text-slate-950">
+                    <KeyRound className="h-4 w-4 text-emerald-600" />
+                    <span>{isAr ? "تحديث كلمة المرور" : "Change Password"}</span>
+                  </h3>
+                  <StatusBadge tone="emerald">
+                    <ShieldCheck className="h-3 w-3" />
+                    TLS 1.3
+                  </StatusBadge>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <PrecisionInput
+                    type="password"
+                    label={isAr ? "الحالية" : "Current"}
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    leadingIcon={<Lock className="h-4 w-4" />}
+                  />
+                  <PrecisionInput
+                    type="password"
+                    label={isAr ? "الجديدة" : "New"}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    leadingIcon={<Lock className="h-4 w-4" />}
+                  />
+                  <PrecisionInput
+                    type="password"
+                    label={isAr ? "التأكيد" : "Confirm"}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    leadingIcon={<Lock className="h-4 w-4" />}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex-1">
+                    <CopyField
+                      label={isAr ? "معرف الجهاز النشط" : "Active Device Fingerprint"}
+                      value="Riyadh • macOS Chrome • 185.24.19.8"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="mt-5 shrink-0 rounded-2xl bg-emerald-600 px-5 py-3 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                  >
+                    {isAr ? "تحديث كلمة المرور" : "Update Password"}
+                  </button>
+                </div>
+              </form>
+
+              <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs">
+                <h3 className="text-sm font-extrabold text-slate-950">
+                  {isAr ? "الجلسات النشطة" : "Active Sessions"}
+                </h3>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3.5 text-xs">
+                    <Laptop className="h-5 w-5 text-emerald-700" />
+                    <div>
+                      <div className="font-bold text-slate-950">MacBook Pro • Riyadh</div>
+                      <div className="text-[11px] text-slate-500">Current Root Session</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
+                    <Smartphone className="h-5 w-5 text-slate-600" />
+                    <div>
+                      <div className="font-bold text-slate-950">iPhone 16 Pro • Safari</div>
+                      <div className="text-[11px] text-slate-500">2h ago</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {activeTab === "system" && (
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-3xl border border-slate-200 bg-white p-5">
+              <div className="flex items-center justify-between text-xs text-slate-500">
+                <span>{isAr ? "قاعدة البيانات (PostgreSQL)" : "PostgreSQL Database"}</span>
+                <Database className="h-4 w-4 text-emerald-600" />
+              </div>
+              <div className="mt-2 font-mono text-2xl font-extrabold text-slate-950">11 ms</div>
+              <div className="mt-2 flex items-center justify-between text-[11px]">
+                <StatusBadge tone="emerald" pulse>Healthy</StatusBadge>
+                <span className="font-mono text-slate-500">28 / 200 Conns</span>
+              </div>
+            </div>
+
+            <div className="rounded-3xl border border-slate-200 bg-white p-5">
+              <div className="flex items-center justify-between text-xs text-slate-500">
+                <span>{isAr ? "استهلاك الرام (RAM)" : "Memory / RAM"}</span>
+                <HardDrive className="h-4 w-4 text-emerald-600" />
+              </div>
+              <div className="mt-2 font-mono text-2xl font-extrabold text-slate-950">11.2 / 32 GB</div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                <div className="h-full w-[35%] rounded-full bg-emerald-600" />
+              </div>
+            </div>
+
+            <div className="rounded-3xl border border-slate-200 bg-white p-5">
+              <div className="flex items-center justify-between text-xs text-slate-500">
+                <span>{isAr ? "المعالج (CPU Cluster)" : "CPU Utilization"}</span>
+                <Cpu className="h-4 w-4 text-emerald-600" />
+              </div>
+              <div className="mt-2 font-mono text-2xl font-extrabold text-slate-950">24%</div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                <div className="h-full w-[24%] rounded-full bg-emerald-600" />
+              </div>
+            </div>
+
+            <div className="rounded-3xl border border-slate-200 bg-white p-5">
+              <div className="flex items-center justify-between text-xs text-slate-500">
+                <span>{isAr ? "محرك النظام و Meta API" : "System & Meta API"}</span>
+                <Activity className="h-4 w-4 text-emerald-600" />
+              </div>
+              <div className="mt-2 font-mono text-2xl font-extrabold text-emerald-700">99.98%</div>
+              <div className="mt-2 flex items-center justify-between text-[11px]">
+                <StatusBadge tone="emerald">v21.0 Live</StatusBadge>
+                <span className="font-mono text-slate-500">Queue: 0ms</span>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
-      <form onSubmit={handleSave} className="grid gap-6 lg:grid-cols-12">
-        {/* Left 7 cols: Personal Info & Security */}
-        <div className="space-y-6 lg:col-span-7">
-          <div className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs">
-            <h2 className="flex items-center gap-2 border-b border-slate-100 pb-3 text-base font-extrabold text-slate-950">
-              <UserCheck className="h-4 w-4 text-emerald-600" />
-              <span>{isAr ? "البيانات الشخصية والصورة" : "Personal Details & Photo"}</span>
-            </h2>
-
-            <ImagePickerCard
-              circular
-              label={isAr ? "صورة الملف الشخصي" : "Profile Avatar"}
-              value={avatarUrl}
-              defaultValue=""
-              uploadLabel={isAr ? "رفع صورة" : "Upload Photo"}
-              resetLabel={isAr ? "حذف" : "Remove"}
-              onChange={(url) =>
-                updateConfig({
-                  ...config,
-                  ...(isSuper ? { superAdminAvatar: url } : { adminAvatar: url }),
-                })
-              }
-            />
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <PrecisionInput
-                label={isAr ? "الاسم الكامل" : "Full Name"}
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-              />
-              <PrecisionInput
-                label={isAr ? "المسمى الوظيفي" : "Role / Title"}
-                value={jobTitle}
-                onChange={(e) => setJobTitle(e.target.value)}
-              />
-              <PrecisionInput
-                type="email"
-                label={isAr ? "البريد الإلكتروني" : "Work Email"}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-              <PhoneCodeInput
-                label={isAr ? "رقم الجوال للاسترداد" : "Recovery Phone"}
-                countryCode={countryCode}
-                onCountryCodeChange={setCountryCode}
-                value={phone}
-                onChange={setPhone}
-              />
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <CustomSelect
-                label={isAr ? "المنطقة الزمنية" : "Timezone"}
-                value={timezone}
-                onChange={setTimezone}
-                options={timezoneOptions}
-                searchable
-                leadingIcon={<Globe className="h-4 w-4" />}
-              />
-              <CustomSelect
-                label={isAr ? "اللغة المفضلة" : "Preferred Language"}
-                value={languagePref}
-                onChange={setLanguagePref}
-                options={langOptions}
-              />
-            </div>
-
-            <PrecisionTextarea
-              rows={2}
-              maxChars={160}
-              label={isAr ? "توقيع الردود التلقائي" : "Agent Reply Signature"}
-              value={signature}
-              onChange={(e) => setSignature(e.target.value)}
-            />
+      {activeTab === "errors" && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs font-semibold text-amber-950">
+            <span>
+              {isAr
+                ? "سجل تشخيص الأخطاء التلقائي: يمكنك نسخ تفاصيل الخطأ أو فتح تذكرة دعم مباشر."
+                : "Automatic system error diagnostics: copy JSON trace or escalate straight to Support."}
+            </span>
+            <Link
+              href={`/${locale}/support`}
+              className="rounded-xl bg-slate-950 px-3.5 py-2 text-[11px] font-bold text-white"
+            >
+              {isAr ? "فتح تذاكر الدعم" : "Open Support Desk"}
+            </Link>
           </div>
 
-          {/* Password & 2FA */}
-          <div className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs">
-            <h2 className="flex items-center gap-2 border-b border-slate-100 pb-3 text-base font-extrabold text-slate-950">
-              <Lock className="h-4 w-4 text-emerald-600" />
-              <span>{isAr ? "كلمة المرور والمصادقة الثنائية" : "Password & 2FA Security"}</span>
-            </h2>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <PrecisionInput
-                type="password"
-                label={isAr ? "كلمة المرور الحالية" : "Current Password"}
-                placeholder="••••••••••••"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-              />
-              <PrecisionInput
-                type="password"
-                label={isAr ? "كلمة المرور الجديدة" : "New Password"}
-                placeholder="••••••••••••"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-              />
-            </div>
-
-            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
-              <ToggleSwitch
-                checked={twoFactor}
-                onChange={setTwoFactor}
-                label={
-                  isAr
-                    ? "تفعيل المصادقة الثنائية (2FA Authenticator)"
-                    : "Enable Two-Factor Authentication (TOTP)"
-                }
-                description={
-                  isAr
-                    ? "حماية إضافية عند تسجيل الدخول أو تدوير مفاتيح WhatsApp API"
-                    : "Adds a verification code check on login and API secret rotation"
-                }
-              />
-            </div>
-
-            <CopyField
-              secret
-              label={isAr ? "رمز الاسترداد الاحتياطي (Backup Key)" : "2FA Recovery Backup Key"}
-              value="SM-REC-8841-920A-441F"
-              copyLabel={isAr ? "نسخ" : "Copy"}
-              copiedLabel={isAr ? "تم النسخ" : "Copied"}
-            />
-          </div>
-        </div>
-
-        {/* Right 5 cols: Notifications & Active Sessions */}
-        <div className="space-y-6 lg:col-span-5">
-          <div className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs">
-            <h2 className="flex items-center gap-2 border-b border-slate-100 pb-3 text-base font-extrabold text-slate-950">
-              <BellRing className="h-4 w-4 text-emerald-600" />
-              <span>{isAr ? "تفضيلات الإشعارات" : "Notification Preferences"}</span>
-            </h2>
-
-            <div className="space-y-3.5">
-              <div className="rounded-2xl border border-slate-100 bg-slate-50/60 p-3.5">
-                <ToggleSwitch
-                  checked={notifyInbox}
-                  onChange={setNotifyInbox}
-                  label={isAr ? "تنبيهات المحادثات الجديدة" : "New Inbox Message Alerts"}
-                />
-              </div>
-              <div className="rounded-2xl border border-slate-100 bg-slate-50/60 p-3.5">
-                <ToggleSwitch
-                  checked={notifyCampaigns}
-                  onChange={setNotifyCampaigns}
-                  label={isAr ? "تقارير انتهاء الحملات" : "Campaign Completion Reports"}
-                />
-              </div>
-              <div className="rounded-2xl border border-slate-100 bg-slate-50/60 p-3.5">
-                <ToggleSwitch
-                  checked={notifyWebhooks}
-                  onChange={setNotifyWebhooks}
-                  label={isAr ? "تنبيهات أخطاء Webhooks" : "Webhook Failure Alerts"}
-                />
-              </div>
-              <div className="rounded-2xl border border-slate-100 bg-slate-50/60 p-3.5">
-                <ToggleSwitch
-                  checked={notifyDigest}
-                  onChange={setNotifyDigest}
-                  label={isAr ? "ملخص الأداء اليومي بالبريد" : "Daily Performance Digest"}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs">
-            <h2 className="flex items-center gap-2 border-b border-slate-100 pb-3 text-base font-extrabold text-slate-950">
-              <KeyRound className="h-4 w-4 text-emerald-600" />
-              <span>{isAr ? "الجلسات النشطة" : "Active Sessions"}</span>
-            </h2>
-
-            <div className="space-y-3">
-              {sessions.map((s) => (
-                <div
-                  key={s.id}
-                  className="flex items-start justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5"
-                >
-                  <div className="flex items-start gap-2.5">
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 ring-1 ring-slate-200">
-                      {s.current ? (
-                        <Laptop className="h-4 w-4" />
-                      ) : (
-                        <Smartphone className="h-4 w-4" />
-                      )}
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-slate-900">{s.device}</div>
-                      <div className="text-[11px] text-slate-500">{s.location}</div>
-                      <div className="mt-0.5 font-mono text-[10px] text-slate-400">
-                        IP: {s.ip}
-                      </div>
-                    </div>
-                  </div>
-                  {s.current ? (
-                    <StatusBadge tone="emerald">
-                      {isAr ? "نشط" : "Active"}
+          <div className="space-y-3">
+            {errorLogs.map((er) => (
+              <div
+                key={er.id}
+                className="flex flex-col justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-2xs sm:flex-row sm:items-center"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-rose-100 px-2.5 py-0.5 font-mono text-xs font-extrabold text-rose-900">
+                      <AlertTriangle className="h-3.5 w-3.5" />
+                      {er.code}
+                    </span>
+                    <StatusBadge tone={er.severity === "critical" ? "rose" : "amber"}>
+                      {er.module}
                     </StatusBadge>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => revokeSession(s.id)}
-                      className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-600 hover:bg-rose-100 cursor-pointer"
-                    >
-                      {isAr ? "إنهاء" : "Revoke"}
-                    </button>
-                  )}
+                    <span className="text-xs font-bold text-slate-700">{er.tenant}</span>
+                  </div>
+                  <p className="text-xs text-slate-700">{er.message}</p>
+                  <div className="font-mono text-[11px] text-slate-400">{er.time}</div>
                 </div>
-              ))}
-            </div>
-          </div>
 
-          <button
-            type="submit"
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-4 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:brightness-110 cursor-pointer"
-          >
-            <ShieldCheck className="h-4 w-4" />
-            <span>{isAr ? "حفظ تغييرات الحساب" : "Save Account Changes"}</span>
-          </button>
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => copyErrorTrace(er)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  >
+                    {copiedErrorId === er.id ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" />
+                    )}
+                    <span>{isAr ? "نسخ الخطأ" : "Copy"}</span>
+                  </button>
+                  <Link
+                    href={`/${locale}/support?errorCode=${encodeURIComponent(er.code)}&title=${encodeURIComponent(`${er.code}: ${er.module}`)}`}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800"
+                  >
+                    <LifeBuoy className="h-3.5 w-3.5 text-emerald-400" />
+                    <span>{isAr ? "إبلاغ الدعم" : "Report Error"}</span>
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-      </form>
+      )}
     </div>
   );
 }
